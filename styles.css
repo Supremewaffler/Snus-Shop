@@ -476,3 +476,24 @@ body.sheet-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .route-todo, .mp-bob, .moped-pulse, .pin .ring, .live-chip .dot { animation: none !important; }
 }
+
+/* Can of the week: highlighted flavour with its price, above the carousel */
+.deal {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  margin: 0 0 14px; padding: 10px 12px 10px 10px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(216,180,90,.14), rgba(216,180,90,.03) 60%), var(--card-2);
+  border: 1px solid rgba(216,180,90,.45);
+}
+.deal-art { width: 76px; border-radius: 12px; }
+.deal-art .tin { border-width: 2px; box-shadow: 0 6px 12px rgba(0,0,0,.6), inset 0 0 0 3px #0c0c10; }
+.deal-txt { min-width: 0; }
+.deal-eyebrow { font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #d8b45a; }
+.deal-name { font-weight: 800; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
+.deal-side { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.deal-price { font-weight: 900; font-size: 1.3rem; line-height: 1; text-align: center; color: #f3d98f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deal-add { flex: none; padding: 9px 12px; font-size: .88rem; white-space: nowrap; }
+.deal-tag {
+  position: absolute; z-index: 1; top: 8px; left: 8px; padding: 4px 9px; border-radius: 999px;
+  background: #d8b45a; color: #17130a; font-weight: 900; font-size: .8rem; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+.flavour.is-deal { box-shadow: inset 0 0 0 1px rgba(216,180,90,.45); }

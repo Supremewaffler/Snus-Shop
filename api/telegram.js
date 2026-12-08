@@ -29,6 +29,8 @@ var HELP = [
   "/stan — ile sztuk zostało (widzisz tylko Ty, nie klienci)",
   "/stan cherry 20 — ustaw stan smaku",
   "/odejmij cherry 2 — sprzedane poza stroną (np. w DM)",
+  "/puszka cola 15 — puszka tygodnia: wyróżniona na stronie z ceną 15 zł",
+  "/puszka off — wyłącz puszkę tygodnia",
   "/wyprzedane cherry — oznacz smak jako wyprzedany",
   "/dostepne cherry — smak znów dostępny",
   "/pokaz — aktualne menu na stronie",
@@ -202,6 +204,40 @@ function setAvailability(msg, m, sha, p, soldOut, user, editInstead) {
   });
 }
 
+// /puszka              → show the can of the week
+// /puszka cola 15      → make Cola the can of the week at 15 zł
+// /puszka off          → no can of the week
+function dealCommand(msg, text) {
+  var q = text.replace(/^\/\w+(@\w+)?/, "").trim();
+  return L.readMenu().then(function (cur) {
+    var m = cur.menu, dp = M.dealProduct(m);
+    if (!q) {
+      return reply(msg, (dp ? "🏷️ Puszka tygodnia: " + M.title(m, dp) + " — " + m.deal.price + (dp.soldOut ? " (wyprzedane — nie widać jej na stronie)" : "") : "Nie ma teraz puszki tygodnia.") +
+        "\n\nUstaw: /puszka cola 15 · Wyłącz: /puszka off");
+    }
+    if (/^(off|usun|usuń|wylacz|wyłącz|stop|koniec)$/i.test(q)) {
+      if (!m.deal) return reply(msg, "Nie ma teraz puszki tygodnia.");
+      delete m.deal;
+      return L.writeMenu(m, cur.sha, "Telegram: can of the week off (" + who(msg.from) + ")").then(function () {
+        return reply(msg, "Puszka tygodnia wyłączona. Strona zaktualizuje się za ok. 30 s.");
+      });
+    }
+    var nm = q.match(/^(.*?)\s+(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:zł|zl|pln)?$/i);
+    if (!nm) return reply(msg, "Napisz smak i cenę, np. /puszka cola 15");
+    var hits = M.find(m, nm[1]);
+    if (hits.length !== 1) {
+      return reply(msg, hits.length ? "Pasuje kilka smaków: " + hits.map(function (p) { return M.title(m, p); }).join(", ") + ". Napisz dokładniej, np. /puszka cuba cola 15"
+        : "Nie ma smaku „" + nm[1] + "” w menu. Najpierw dodaj go do menu (/nowemenu), potem ustaw puszkę tygodnia.");
+    }
+    var p = hits[0], price = nm[2].replace(".", ",") + " zł";
+    m.deal = { line: p.line, name: p.name, price: price };
+    return L.writeMenu(m, cur.sha, "Telegram: can of the week " + M.title(m, p) + " " + price + " (" + who(msg.from) + ")").then(function () {
+      return reply(msg, "🏷️ Puszka tygodnia: " + M.title(m, p) + " — " + price + "\nStrona zaktualizuje się za ok. 30 s: snusshop.pl/menu" +
+        (p.soldOut ? "\n⚠️ Ten smak jest wyprzedany, więc nie pokaże się na stronie, dopóki nie wyślesz /dostepne " + p.name.toLowerCase() + "." : ""));
+    });
+  });
+}
+
 function undo(msg) {
   return L.gh("/commits?path=" + L.MENU_FILE + "&per_page=2").then(function (commits) {
     if (commits.length < 2) return reply(msg, "Nie ma poprzedniej wersji menu do przywrócenia.");
@@ -285,6 +321,7 @@ function handleCommand(msg, text) {
   if (cmd === "/wyprzedane" || cmd === "/wyprzedany") return availabilityCommand(msg, text, true);
   if (cmd === "/dostepne" || cmd === "/dostępne" || cmd === "/dostepny") return availabilityCommand(msg, text, false);
   if (cmd === "/cofnij") return undo(msg);
+  if (cmd === "/puszka") return dealCommand(msg, text);
   return null;                                         // someone else's command in the group
 }
 
@@ -333,6 +370,7 @@ function setup(req) {
       { command: "nowemenu", description: "📝 Nowe menu — wklej je, pokażę podgląd" },
       { command: "stan", description: "🔒 Stan magazynowy (tylko w bocie)" },
       { command: "odejmij", description: "Sprzedane poza stroną, np. /odejmij cherry 2" },
+      { command: "puszka", description: "🏷️ Puszka tygodnia, np. /puszka cola 15" },
       { command: "wyprzedane", description: "Oznacz smak jako wyprzedany" },
       { command: "dostepne", description: "Smak znów dostępny" },
       { command: "pokaz", description: "Aktualne menu na stronie" },

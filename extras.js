@@ -80,8 +80,8 @@
     var txt = h("div", "x-order-txt");
     txt.appendChild(h("div", "eyebrow", L("Twoje zamówienie", "Your order")));
     txt.appendChild(h("div", "x-order-name", S.productTitle(ordered)));
-    var l = S.lineOf(ordered);
-    if (l.strength) txt.appendChild(h("div", "muted small", l.strength));
+    var mg = S.strengthOf(ordered);
+    if (mg) txt.appendChild(h("div", "muted small", mg));
     if (ordered.soldOut) {                          // can't reorder a sold-out flavour
       txt.appendChild(h("div", "x-again x-again-off", L("Chwilowo wyprzedane", "Temporarily sold out")));
     } else {

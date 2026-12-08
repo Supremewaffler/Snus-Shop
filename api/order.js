@@ -48,6 +48,8 @@ module.exports = async function (req, res) {
     if (!lines.length) return res.status(400).json({ ok: false });
 
     var text = ["🧺 Nowe zamówienie ze strony", "", lines.join("\n"), "", "Razem: " + total + " szt."];
+    var dp = M.dealProduct(m);
+    if (dp && lines.some(function (l) { return l.slice(l.indexOf("× ") + 2) === M.title(m, dp); })) text.push("🏷️ Puszka tygodnia: " + dp.name + " po " + m.deal.price);
     if (ref) text.push("📦 Paczka klienta: " + ref.replace(/(.{4})/g, "$1 ").trim());
     if (now.length) text.push("🔒 Na stanie teraz: " + now.join(", "));
     if (short.length) text.push("⚠️ Za mało: " + short.join(", "));

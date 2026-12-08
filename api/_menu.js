@@ -28,6 +28,9 @@ var RIM_COLORS = ["#d9d9de", "#ff5fa2", "#8fd8ff", "#d8b45a", "#7cdc9b", "#b39cf
 var EMOJI_RUN = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|‍|️|[\u{1F3FB}-\u{1F3FF}])+)\s*/u;
 // stock count at the end of a flavour line ("🍉 Watermelon 6", "Cherry 20 szt.") — kept private, never on the site
 var STOCK_NUM = /\s+(\d{1,4})\s*(?:szt\.?|sztuk|pcs|x)?\s*$/i;
+// strength written after a flavour ("Dark Cherry – 50 mg", "Grape 66mg/g"): taken out of the name
+var FLAV_MG = /[\s:—–-]*(\d+(?:[.,]\d+)?)\s*mg(?:\s*\/\s*g)?\.?\s*$/i;
+function stripMg(name) { return String(name).replace(FLAV_MG, "").trim(); }
 var SOLD_MARK = /\s*(\(?\s*(wyprzedane|wyprzedany|wyprzedana|sold\s*out)\s*\)?|❌)\s*/gi;
 
 function slugify(s) {
@@ -89,7 +92,7 @@ function parseMenu(text, current) {
   Object.keys(current.lines || {}).forEach(function (k) { oldLineByName[plain(current.lines[k].name)] = k; });
   function oldProduct(lineKey, name) {
     var n = plain(name);
-    return (current.products || []).filter(function (p) { return p.line === lineKey && plain(p.name) === n; })[0];
+    return (current.products || []).filter(function (p) { return p.line === lineKey && plain(stripMg(p.name)) === n; })[0];
   }
 
   rows.forEach(function (row) {
@@ -114,23 +117,52 @@ function parseMenu(text, current) {
     t = t.replace(SOLD_MARK, " ").trim();
     var sm = t.match(STOCK_NUM), count = null;
     if (sm && t.slice(0, sm.index).replace(EMOJI_RUN, "").trim()) { count = +sm[1]; t = t.slice(0, sm.index).trim(); }
+    var mg = t.match(FLAV_MG), flavMg = "";
+    if (mg && t.slice(0, mg.index).replace(EMOJI_RUN, "").trim()) { flavMg = mg[1].replace(",", ".") + " mg/g"; t = t.slice(0, mg.index).trim(); }
     var em = t.match(EMOJI_RUN), emoji = em ? em[1] : "";
     var name = words(t.slice(em ? em[0].length : 0).replace(/^[*•·\-–—\s]+/, ""));
     if (!name || !/[a-ząćęłńóśźż0-9]/i.test(name)) return;
     if (products.some(function (p) { return p.line === cur && plain(p.name) === plain(name); })) { warnings.push("Powtórzony smak: " + name); return; }
     var op = oldProduct(cur, name);
-    var p = { line: cur, name: op ? op.name : name, emoji: emoji || (op && op.emoji) || "", color: (op && op.color) || colorFor(emoji, name) };
+    var p = { line: cur, name: op ? stripMg(op.name) : name, emoji: emoji || (op && op.emoji) || "", color: (op && op.color) || colorFor(emoji, name) };
     if (op && op.image) p.image = op.image;
     if (count === 0) soldOut = true;                    // "Cherry 0" = none left
     if (soldOut) p.soldOut = true;
     if (count !== null) stock[slugOf(p)] = count;
+    if (flavMg) p._mg = flavMg;
     products.push(p);
+  });
+
+  // strengths written per flavour: a brand without its own strength takes the most common one,
+  // and only flavours that differ (e.g. Dark Cherry 50 mg/g in a 66 mg/g brand) keep their own
+  Object.keys(lines).forEach(function (k) {
+    var mine = products.filter(function (p) { return p.line === k && p._mg; });
+    if (!lines[k].strength && mine.length) {
+      var count = {}; mine.forEach(function (p) { count[p._mg] = (count[p._mg] || 0) + 1; });
+      lines[k].strength = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; })[0];
+    }
+  });
+  products.forEach(function (p) {
+    if (p._mg && p._mg !== lines[p.line].strength) p.strength = p._mg;
+    delete p._mg;
   });
 
   Object.keys(lines).forEach(function (k) { if (!lines[k].strength) warnings.push("Brak mocy przy marce " + lines[k].name + " — dopisz np. „66 mg/g”."); });
   // drop brands with no flavours
   Object.keys(lines).forEach(function (k) { if (!products.some(function (p) { return p.line === k; })) { warnings.push("Marka bez smaków pominięta: " + lines[k].name); delete lines[k]; } });
-  return { menu: { lines: lines, products: products }, warnings: warnings, stock: stock };
+  var menu = { lines: lines, products: products };
+  if (current.deal) {          // the "can of the week" stays until changed with /puszka
+    menu.deal = current.deal;
+    if (!dealProduct(menu)) warnings.push("Puszki tygodnia (" + current.deal.name + ") nie ma w nowym menu — zniknie ze strony. Zmień ją: /puszka");
+  }
+  return { menu: menu, warnings: warnings, stock: stock };
+}
+
+// the "can of the week": { line, name, price } in menu.js → the flavour it points to (or null)
+function dealProduct(m) {
+  var d = m && m.deal;
+  if (!d) return null;
+  return (m.products || []).filter(function (p) { return p.line === d.line && plain(p.name) === plain(d.name); })[0] || null;
 }
 
 // what changed between two menus, for the preview message
@@ -153,10 +185,12 @@ function formatMenu(m, stock) {
   Object.keys(m.lines).forEach(function (k) {
     var l = m.lines[k], items = m.products.filter(function (p) { return p.line === k; });
     out.push("📍 " + l.name + (l.strength ? " — " + l.strength : "") + " (" + items.length + ")");
-    items.forEach(function (p) { out.push("   " + (p.emoji ? p.emoji + " " : "") + p.name +
+    items.forEach(function (p) { out.push("   " + (p.emoji ? p.emoji + " " : "") + p.name + (p.strength ? " (" + p.strength + ")" : "") +
       (stock && stock[slugOf(p)] != null ? " — " + stock[slugOf(p)] + " szt." : "") + (p.soldOut ? "  ❌ wyprzedane" : "")); });
     out.push("");
   });
+  var dp = dealProduct(m);
+  if (dp) out.push("🏷️ Puszka tygodnia: " + title(m, dp) + " — " + m.deal.price);
   return out.join("\n").trim();
 }
 
@@ -182,4 +216,4 @@ function fromFile(text) {
   return JSON.parse(text.slice(a, b + 1));
 }
 
-module.exports = { parseMenu: parseMenu, diff: diff, formatMenu: formatMenu, find: find, title: title, slugOf: slugOf, webSlug: webSlug, toFile: toFile, fromFile: fromFile };
+module.exports = { parseMenu: parseMenu, diff: diff, formatMenu: formatMenu, find: find, title: title, slugOf: slugOf, webSlug: webSlug, dealProduct: dealProduct, toFile: toFile, fromFile: fromFile };

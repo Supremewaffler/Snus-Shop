@@ -12,57 +12,69 @@ window.MENU = {
   "products": [
     {
       "line": "cuba",
-      "name": "Dark Cherry – 50 Mg",
+      "name": "Dark Cherry",
       "emoji": "🍒",
-      "color": "#c2183c"
+      "color": "#c2183c",
+      "strength": "50 mg/g"
     },
     {
       "line": "cuba",
-      "name": "Ice Cherry - 66 Mg",
+      "name": "Ice Cherry",
       "emoji": "🧊🍒",
       "color": "#59606b"
     },
     {
       "line": "cuba",
-      "name": "Watermelon – 66 Mg",
+      "name": "Watermelon",
       "emoji": "🍉",
       "color": "#ff5d73"
     },
     {
       "line": "cuba",
-      "name": "Banana Hit – 66 Mg",
+      "name": "Banana Hit",
       "emoji": "🍌",
       "color": "#e8c547"
     },
     {
       "line": "cuba",
-      "name": "Black Cherry – 66 Mg",
+      "name": "Black Cherry",
       "emoji": "🍒",
       "color": "#c2183c"
     },
     {
       "line": "cuba",
-      "name": "Raspberry – 66 Mg",
+      "name": "Raspberry",
       "emoji": "❤️",
       "color": "#d63031"
     },
     {
       "line": "cuba",
-      "name": "Apple Juice – 66 Mg",
+      "name": "Apple Juice",
       "emoji": "🍏",
       "color": "#6fb83a"
     },
     {
       "line": "cuba",
-      "name": "Forest Berries – 66 Mg",
+      "name": "Forest Berries",
       "emoji": "🫐",
       "color": "#3f51b5"
     },
     {
       "line": "cuba",
-      "name": "Grape – 66 Mg",
+      "name": "Grape",
       "emoji": "🍇",
       "color": "#8e44ad"
+    },
+    {
+      "line": "cuba",
+      "name": "Cola",
+      "emoji": "🥤",
+      "color": "#b5651d"
     }
-  ]
+  ],
+  "deal": {
+    "line": "cuba",
+    "name": "Cola",
+    "price": "15 zł"
+  }
 };

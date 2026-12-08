@@ -86,6 +86,7 @@ In the group: **Add members** → search for the bot's username → add it. In a
 | `/stan` | 🔒 Shows how many of each flavour are left. Only you see this; it's never on the site. |
 | `/stan cherry 20` | Sets Cherry's stock to 20 (e.g. after a delivery). |
 | `/odejmij cherry 2` | Takes 2 Cherry off the stock, for sales made outside the website (e.g. in DMs). |
+| `/puszka cola 15` | 🏷️ Makes Cola the **can of the week** at 15 zł: a gold card at the top of the menu with the price and an "Add" button, and a price tag on its tin. The order message shows the price too. `/puszka` shows the current one, `/puszka off` removes it. It stays when you paste a new menu; if that flavour is left out of the new menu or sold out, the card disappears from the site. |
 | `/cofnij` | Undoes the last change and restores the previous menu. |
 | `/id` | Shows your Telegram ID. |
 | `/pomoc` | Help. |
@@ -113,6 +114,7 @@ Stock numbers are **private**. They live only in the bot, in an encrypted file (
 🍇 Grape Ice
 ```
 
+- A strength after a flavour (`🍒 Dark Cherry – 50 mg`) is fine: it's taken out of the name, and a flavour that's different from its brand (50 vs 66 mg/g) shows its own strength on the tin.
 - Greetings at the top ("cześć, na stocku mamy…") are ignored.
 - Writing `wyprzedane` or `❌` next to a flavour adds it as sold out.
 - A new menu **replaces** the old one: flavours you leave out disappear from the site.

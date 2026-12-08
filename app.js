@@ -3,7 +3,7 @@
 
   var CFG = Object.assign({ brandName: "Snus Shop 24", refreshSeconds: 60, defaultLang: "pl", instagram: "snus.shop24", products: [] }, window.TRACK_CONFIG || {});
   // menu.js (edited by hand or by the Telegram bot) provides the product lines and flavours
-  if (window.MENU) { CFG.lines = window.MENU.lines || {}; CFG.products = window.MENU.products || []; }
+  if (window.MENU) { CFG.lines = window.MENU.lines || {}; CFG.products = window.MENU.products || []; CFG.deal = window.MENU.deal || null; }
   var API = "https://api-shipx-pl.easypack24.net/v1";
   var SVGNS = "http://www.w3.org/2000/svg";
 
@@ -33,6 +33,7 @@
       errNet: "Nie udało się połączyć z InPost. Spróbujemy ponownie za chwilę.", errBad: "Ten link wygląda na niepełny. Poproś sprzedawcę o nowy.",
       menuTitle: "Menu", menuText: "Dodaj smaki do koszyka i wyślij zamówienie — wiadomość skopiuje się sama, a Instagram otworzy czat. Wklej ją i wyślij.",
       add: "Dodaj do koszyka", soldOut: "Wyprzedane",
+      deal: "Puszka tygodnia", dealAdd: "Dodaj", dealEach: "{price}/szt.", dealNote: "puszka tygodnia, {price}/szt.",
       ageTitle: "Masz ukończone 18 lat?", ageText: "Sprzedajemy wyroby z nikotyną wyłącznie osobom pełnoletnim. Potwierdź swój wiek, aby zobaczyć smaki i złożyć zamówienie.",
       ageYes: "Tak, mam 18 lat", ageNo: "Nie", ageNoMsg: "Przepraszamy — ta część strony jest tylko dla osób pełnoletnich.",
       ageWarn: "Ten produkt zawiera nikotynę, która jest substancją silnie uzależniającą.",
@@ -73,6 +74,7 @@
       errNet: "Couldn't reach InPost. Trying again shortly.", errBad: "This link looks incomplete. Ask the seller for a new one.",
       menuTitle: "Menu", menuText: "Add flavours to your basket and send the order — the message is copied for you and Instagram opens the chat. Paste it and send.",
       add: "Add to basket", soldOut: "Sold out",
+      deal: "Can of the week", dealAdd: "Add", dealEach: "{price} each", dealNote: "can of the week, {price} each",
       ageTitle: "Are you 18 or over?", ageText: "We only sell nicotine products to adults. Please confirm your age to see the flavours and order.",
       ageYes: "Yes, I'm 18 or over", ageNo: "No", ageNoMsg: "Sorry — this part of the site is for adults only.",
       ageWarn: "This product contains nicotine which is a highly addictive substance.",
@@ -583,6 +585,7 @@
     $("carPrev").setAttribute("aria-label", x.prev); $("carNext").setAttribute("aria-label", x.next);
     updateOrderButton();
     if ($("shopFilters").children.length) buildFilters();
+    if ($("dealCard")) buildDeal();
     $("btnZoomIn").setAttribute("aria-label", x.zoomIn); $("btnZoomOut").setAttribute("aria-label", x.zoomOut); setText("lblFollow", x.follow); setText("lblFit", x.fit);
     setText("destMap", x.map);
     setText("mkTitle", x.mkTitle); setText("mkText", x.mkText); setText("mkBtn", x.mkBtn); setText("mkCopy", x.mkCopy);
@@ -828,6 +831,19 @@
   var activeProduct = 0, shopFilter = "all", shopList = [], scrollLock = 0;
   function lineOf(p) { return (CFG.lines || {})[p.line] || { name: "", short: "", strength: "" }; }
   function productTitle(p) { var l = lineOf(p); return (l.name ? l.name + " – " : "") + p.name; }
+  // a flavour can have its own strength (e.g. Dark Cherry 50 mg/g in a 66 mg/g brand)
+  function strengthOf(p) { return (p && p.strength) || lineOf(p || {}).strength || ""; }
+  // "can of the week" from menu.js ({ line, name, price }), hidden while that flavour is sold out
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function dealProduct() {
+    var d = CFG.deal;
+    if (!d || !d.price) return null;
+    var list = CFG.products || [];
+    for (var i = 0; i < list.length; i++) if (list[i].line === d.line && norm(list[i].name) === norm(d.name)) return list[i];
+    return null;
+  }
+  function isDeal(p) { return !!p && p === dealProduct(); }
+  function dealText(p) { return isDeal(p) ? " — " + t().dealNote.replace("{price}", CFG.deal.price) : ""; }
 
   function setupShop() {
     var car = $("carousel"), raf = 0;
@@ -879,7 +895,7 @@
     tin.className = "tin" + (p.name.length > 14 ? " tin-long" : ""); // long names get smaller text
     tin.style.setProperty("--rim", l.rim || "#d9d9de");
     tin.style.setProperty("--tint", p.color || "#555");
-    [["tin-brand", l.short || l.name], ["tin-emoji", p.emoji || ""], ["tin-flavour", p.name], ["tin-mg", l.strength]].forEach(function (part) {
+    [["tin-brand", l.short || l.name], ["tin-emoji", p.emoji || ""], ["tin-flavour", p.name], ["tin-mg", strengthOf(p)]].forEach(function (part) {
       if (!part[1]) return;
       var e = document.createElement("span");
       e.className = part[0]; e.textContent = part[1];
@@ -911,9 +927,14 @@
       }
       var name = document.createElement("div"); name.className = "flavour-name"; name.textContent = p.name;
       var note = document.createElement("div"); note.className = "flavour-note";
-      note.textContent = [l.name, l.strength].filter(Boolean).join(" · ");
+      note.textContent = [l.name, strengthOf(p)].filter(Boolean).join(" · ");
       var badge = document.createElement("span"); badge.className = "in-basket"; badge.setAttribute("data-slug", slugOf(p));
       card.appendChild(badge);
+      if (isDeal(p) && !p.soldOut) {
+        card.classList.add("is-deal");
+        var tag = document.createElement("span"); tag.className = "deal-tag"; tag.textContent = CFG.deal.price;
+        card.appendChild(tag);
+      }
       if (p.soldOut) {
         card.classList.add("sold-out");
         var sticker = document.createElement("span"); sticker.className = "sold-sticker"; sticker.textContent = t().soldOut;
@@ -931,10 +952,35 @@
     });
     $("carPrev").parentNode.hidden = shopList.length < 2;
     setText("shopCount", shopList.length > 1 ? (activeProduct + 1) + " / " + shopList.length : "");
+    buildDeal();
     car.scrollLeft = 0;
     activeProduct = 0;
     selectProduct(0, false);
     renderBasket();
+  }
+  // "Can of the week" card above the flavours: tin, name, price and a one-tap "Add"
+  function buildDeal() {
+    var box = $("dealCard"), p = dealProduct(), x = t();
+    if (!p || p.soldOut) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = document.createElement("div"); box.id = "dealCard"; box.className = "deal";
+      $("shopCard").insertBefore(box, $("carousel"));
+    }
+    box.hidden = false;
+    box.innerHTML = "";
+    var art = document.createElement("div"); art.className = "deal-art flavour-img";
+    art.appendChild(p.image ? Object.assign(document.createElement("img"), { src: p.image, alt: "" }) : drawTin(p));
+    var txt = document.createElement("div"); txt.className = "deal-txt";
+    var eb = document.createElement("div"); eb.className = "deal-eyebrow"; eb.textContent = "🏷️ " + x.deal;
+    var nm = document.createElement("div"); nm.className = "deal-name"; nm.textContent = productTitle(p);
+    var sub = document.createElement("div"); sub.className = "muted small"; sub.textContent = strengthOf(p);
+    txt.appendChild(eb); txt.appendChild(nm); txt.appendChild(sub);
+    var side = document.createElement("div"); side.className = "deal-side";
+    var price = document.createElement("div"); price.className = "deal-price"; price.textContent = CFG.deal.price;
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "add-btn deal-add"; btn.textContent = "🧺 " + x.dealAdd;
+    btn.addEventListener("click", function () { addProduct(p, 1); });
+    side.appendChild(price); side.appendChild(btn);
+    box.appendChild(art); box.appendChild(txt); box.appendChild(side);
   }
   function selectProduct(i, scroll) {
     var car = $("carousel"), cards = car.children;
@@ -964,7 +1010,7 @@
   }
   function orderMessageFor(p) {
     var x = t(), l = p ? lineOf(p) : {};
-    var what = p ? productTitle(p) + (l.strength ? " (" + l.strength + ")" : "") : "";
+    var what = p ? productTitle(p) + (strengthOf(p) ? " (" + strengthOf(p) + ")" : "") + dealText(p) : "";
     var msg = x.orderMsg.replace("{product}", what);
     if (number && !isDemo) msg += "\n" + x.orderRef.replace("{number}", prettyNumber(number));
     return msg;
@@ -1011,16 +1057,20 @@
     }
     saveBasket(); renderBasket();
   }
+  function addProduct(p, q) {
+    if (!p || p.soldOut) return;
+    var slug = slugOf(p), found = false;
+    basket.forEach(function (it) { if (it.slug === slug) { it.qty = Math.min(99, it.qty + q); found = true; } });
+    if (!found) basket.push({ slug: slug, qty: q });
+    saveBasket(); renderBasket();
+    toast(t().added.replace("{q}", q).replace("{product}", p.name));
+    var bar = $("basketBar");
+    bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump");
+  }
   function addToBasket() {
     var p = currentProduct();
     if (!p || p.soldOut) return;
-    var slug = slugOf(p), found = false;
-    basket.forEach(function (it) { if (it.slug === slug) { it.qty = Math.min(99, it.qty + pickQty); found = true; } });
-    if (!found) basket.push({ slug: slug, qty: pickQty });
-    saveBasket(); renderBasket();
-    toast(t().added.replace("{q}", pickQty).replace("{product}", p.name));
-    var bar = $("basketBar");
-    bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump");
+    addProduct(p, pickQty);
     setQty(1);
   }
   function basketMessage() {
@@ -1029,7 +1079,7 @@
     basket.forEach(function (it) {
       var p = productBySlug(it.slug), l = lineOf(p);
       if (!p || p.soldOut) return;
-      lines.push("• " + it.qty + "× " + productTitle(p) + (l.strength ? " (" + l.strength + ")" : ""));
+      lines.push("• " + it.qty + "× " + productTitle(p) + (strengthOf(p) ? " (" + strengthOf(p) + ")" : "") + dealText(p));
     });
     lines.push(x.basketTotal.replace("{n}", basketCount()));
     if (number && !isDemo) lines.push(x.orderRef.replace("{number}", prettyNumber(number)));
@@ -1072,7 +1122,7 @@
       var art = document.createElement("div"); art.className = "basket-art"; art.appendChild(p.image ? Object.assign(document.createElement("img"), { src: p.image, alt: "" }) : drawTin(p));
       var txt = document.createElement("div"); txt.className = "basket-txt";
       var nm = document.createElement("div"); nm.className = "basket-name"; nm.textContent = p.name;
-      var sub = document.createElement("div"); sub.className = "muted small"; sub.textContent = [l.name, l.strength].filter(Boolean).join(" · ");
+      var sub = document.createElement("div"); sub.className = "muted small"; sub.textContent = [l.name, strengthOf(p), isDeal(p) ? t().dealEach.replace("{price}", CFG.deal.price) : ""].filter(Boolean).join(" · ");
       txt.appendChild(nm); txt.appendChild(sub);
       var q = document.createElement("div"); q.className = "qty qty-sm";
       var minus = document.createElement("button"); minus.type = "button"; minus.className = "q-minus"; minus.textContent = it.qty > 1 ? "−" : "✕";
@@ -1257,7 +1307,7 @@
     t: function () { return t(); }, lang: function () { return lang; },
     fmtDate: fmtDate, prettyNumber: prettyNumber, statusText: statusText, loadStatuses: loadStatuses,
     toast: function (m) { toast(m); }, copyText: copyText,
-    products: function () { return CFG.products || []; }, slugOf: slugOf, productTitle: productTitle, lineOf: lineOf, drawTin: drawTin,
+    products: function () { return CFG.products || []; }, slugOf: slugOf, productTitle: productTitle, lineOf: lineOf, strengthOf: strengthOf, drawTin: drawTin,
     orderMessageFor: orderMessageFor, startOrder: function (msg, items) { startOrder(msg, false, items); },
     igUrl: function () { return "https://ig.me/m/" + encodeURIComponent(CFG.instagram); },
     selectProductBySlug: function (slug) {
