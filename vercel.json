@@ -73,7 +73,7 @@
       ]
     },
     {
-      "source": "/admin.html",
+      "source": "/admin(.html)?",
       "headers": [
         {
           "key": "Cache-Control",
