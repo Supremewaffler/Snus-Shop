@@ -110,13 +110,13 @@ Under the pickup point, customers see a **Popularne smaki / Popular flavours** c
 
 Below it, the **Zamów … na Instagramie** button opens a chat with the shop's Instagram account (`ig.me/m/snus.shop24`). Instagram doesn't let websites pre-fill a DM, so the page copies a ready-made order message when the button is tapped, and the customer pastes it into the chat. The message names the chosen flavour and includes the customer's last parcel number, so it's easy to see who's ordering.
 
-The flavours come from the shop's menu and are set in **`menu.js`**. Edit it by hand, or let the seller update it from Telegram with the **Snus Shop 24 bot** (see [TELEGRAM-BOT.md](TELEGRAM-BOT.md)). `menu.js` holds:
+The flavours come from the shop's menu and are set in **`menu.js`**. Edit it by hand, or update it from the private admin page at **snusshop.pl/admin** (see [ADMIN.md](ADMIN.md)). `menu.js` holds:
 
 - **`lines`** lists the product lines: Cuba 66 mg/g, Killa 12 mg/g, Iceberg 50 mg/g and Pablo 50 mg/g. Each has a strength and a tin rim colour. When there's more than one line, customers see filter buttons for them.
-- **`deal`** (optional) is the "can of the week": `{ "line": "cuba", "name": "Cola", "price": "15 zł" }`. It shows as a gold card above the carousel with a one-tap "Add", and the price goes into the order message. Set it from Telegram with `/puszka cola 15`.
+- **`deal`** (optional) is the "can of the week": `{ "line": "cuba", "name": "Cola", "price": "15 zł" }`. It shows as a gold card above the carousel with a one-tap "Add", and the price goes into the order message. Set it on the admin page (Stan → Puszka tygodnia).
 - **`products`** lists the flavours. Each one has a line, a name, emoji and a colour.
 
-Without a photo, the page draws a tin in the flavour's colour, with the line name, emoji and strength. To use a real photo, put it in `assets/products/` (square works best) and add `image: "assets/products/<file>"` to that flavour. When stock changes, add, remove or reorder lines in `products` (or send `/menu` to the bot). If a flavour is temporarily out, add `"soldOut": true` to it (or send `/wyprzedane <name>` to the bot). It then shows a "Wyprzedane" (Sold out) sticker at the end of the list, can't be added to the basket, drops out of customers' saved baskets, and "Order again" is disabled for it. Remove `soldOut` when it's back.
+Without a photo, the page draws a tin in the flavour's colour, with the line name, emoji and strength. To use a real photo, put it in `assets/products/` (square works best) and add `image: "assets/products/<file>"` to that flavour. When stock changes, add, remove or reorder lines in `products` (or paste a new menu on the admin page). If a flavour is temporarily out, add `"soldOut": true` to it (or use the sold-out switch on the admin page). It then shows a "Wyprzedane" (Sold out) sticker at the end of the list, can't be added to the basket, drops out of customers' saved baskets, and "Order again" is disabled for it. Remove `soldOut` when it's back.
 
 ## Branding
 
@@ -132,9 +132,9 @@ The Snus Shop 24 artwork lives in `assets/`:
 
 To update the artwork, replace these files with new versions of the same size. Phones keep files from `assets/` for up to a week (see `vercel.json`), so give a changed image a new file name (e.g. `rider-2.webp`) and update the reference to it. Otherwise returning customers may keep seeing the old one.
 
-## Telegram bot
+## Admin page
 
-`api/telegram.js` is a Vercel serverless function. Telegram sends the bot's messages to it, and it saves menu changes to `menu.js` in this repository through the GitHub API, after which Vercel redeploys the site. `api/_menu.js` reads the seller's menu text, and `api/_lib.js` holds the shared Telegram/GitHub helpers. `api/order.js` receives orders from the basket ("Send order on Instagram") and sends them to the sellers in Telegram with a confirm button. Stock levels are private: they're kept encrypted in `data/stock.enc` (key derived from the bot token), never in `menu.js` and never sent to the page. `vercel.json` skips the redeploy when a commit only changes `data/`. Setup and commands are in [TELEGRAM-BOT.md](TELEGRAM-BOT.md). The bot commits to the main branch, so pull before making your own changes.
+`admin.html` (served at `/admin`) is the sellers' private page, backed by the Vercel serverless function `api/admin.js`. It saves menu changes to `menu.js` in this repository through the GitHub API, after which Vercel redeploys the site. `api/_menu.js` reads pasted menus, and `api/_lib.js` holds the shared GitHub, encryption, sign-in and notification helpers. `api/order.js` receives orders from the basket ("Send order on Instagram"), saves them for the sellers to confirm and pings their phones. Stock levels and orders are private: they're kept encrypted in `data/` (key from `TELEGRAM_BOT_TOKEN` or `STOCK_KEY`), never in `menu.js` and never sent to the page. `vercel.json` skips the redeploy when a commit only changes `data/`. Setup is in [ADMIN.md](ADMIN.md). The admin page commits to the live branch, so pull before making your own changes.
 
 ## Updating the site
 

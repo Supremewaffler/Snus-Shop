@@ -1,12 +1,12 @@
-// Website order → Telegram. When a customer taps "Send order on Instagram", the page posts the basket
-// here and the bot sends it to the sellers with ✅ Sold / ❌ Reject buttons. Stock only changes when a
-// seller confirms (in telegram.js), because the customer may still not send the Instagram message.
-// Nothing about stock is returned to the page.
+// Website order → admin page. When a customer taps "Send order on Instagram", the page posts the
+// basket here. The order is saved (encrypted) as "new" and every phone that turned on notifications
+// on snusshop.pl/admin gets a ping. Stock only changes when a seller confirms the order there,
+// because the customer may still not send the Instagram message. Nothing about stock goes back to the page.
 "use strict";
 var L = require("./_lib.js");
 var M = L.M;
 
-// light protection against someone spamming the sellers' Telegram (per server instance)
+// light protection against someone flooding the order list (per server instance)
 var hits = {};
 function tooMany(ip) {
   var now = Date.now(), list = (hits[ip] || []).filter(function (t) { return now - t < 10 * 60e3; });
@@ -16,7 +16,7 @@ function tooMany(ip) {
 
 module.exports = async function (req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
-  if (!L.TOKEN || !L.GH_TOKEN || !L.orderChats().length) return res.status(503).json({ ok: false });
+  if (!L.KEY || !L.GH_TOKEN) return res.status(503).json({ ok: false });
   var ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
   if (tooMany(ip)) return res.status(429).json({ ok: false });
 
@@ -29,38 +29,42 @@ module.exports = async function (req, res) {
   if (!/^[a-z0-9]{6,24}$/.test(id) || !items.length) return res.status(400).json({ ok: false });
 
   try {
-    var r = await Promise.all([L.readMenu(), L.readStock()]);
-    var m = r[0].menu, stock = r[1].state.stock;
-    var lines = [], now = [], short = [], total = 0;
+    var m = (await L.readMenu()).menu, dp = M.dealProduct(m), list = [];
     items.forEach(function (it) {
       var qty = Math.floor(+(it && it.qty));
       if (!(qty >= 1 && qty <= 99)) return;
       var p = m.products.filter(function (x) { return M.webSlug(x) === String(it.slug || ""); })[0];
       if (!p || p.soldOut) return;
-      total += qty;
-      lines.push("• " + qty + "× " + M.title(m, p));
-      var n = stock[M.slugOf(p)];
-      if (n != null) {
-        now.push(p.name + " " + n);
-        if (qty > n) short.push(p.name + " (na stanie " + n + ", zamówiono " + qty + ")");
-      }
+      var row = { slug: M.slugOf(p), title: M.title(m, p), qty: qty };
+      if (p === dp) row.price = m.deal.price;
+      list.push(row);
     });
-    if (!lines.length) return res.status(400).json({ ok: false });
+    if (!list.length) return res.status(400).json({ ok: false });
 
-    var text = ["🧺 Nowe zamówienie ze strony", "", lines.join("\n"), "", "Razem: " + total + " szt."];
-    var dp = M.dealProduct(m);
-    if (dp && lines.some(function (l) { return l.slice(l.indexOf("× ") + 2) === M.title(m, dp); })) text.push("🏷️ Puszka tygodnia: " + dp.name + " po " + m.deal.price);
-    if (ref) text.push("📦 Paczka klienta: " + ref.replace(/(.{4})/g, "$1 ").trim());
-    if (now.length) text.push("🔒 Na stanie teraz: " + now.join(", "));
-    if (short.length) text.push("⚠️ Za mało: " + short.join(", "));
-    text.push("", "👉 Klient skopiował tę wiadomość na Instagram. Gdy faktycznie zamówi, potwierdź — odejmę to ze stanu.");
-    var markup = { inline_keyboard: [[{ text: "✅ Sprzedane", callback_data: "ok:" + id }, { text: "❌ Odrzuć", callback_data: "no:" + id }]] };
+    var added = false;
+    await L.retry(function () {
+      return L.readOrders().then(function (o) {
+        if (o.unreadable) throw new Error("orders file locked with another key");
+        if (o.data.orders.some(function (x) { return x.id === id; })) return null;   // already saved
+        o.data.orders.push({ id: id, at: Date.now(), items: list, ref: ref, status: "new" });
+        added = true;
+        return L.writeOrders(o.data, o.sha, "Website order");
+      });
+    });
 
-    var sent = await Promise.all(L.orderChats().map(function (chat) {
-      return L.tg("sendMessage", { chat_id: chat, text: text.join("\n"), reply_markup: markup, disable_web_page_preview: true })
-        .then(function (j) { return !!j.ok; }, function () { return false; });
-    }));
-    return res.status(200).json({ ok: sent.some(Boolean) });
+    if (added) {   // ping the sellers' phones; forget phones that turned notifications off
+      var p = await L.readPush();
+      var gone = await L.pushAll(p.data.subs);
+      if (gone.length) {
+        await L.retry(function () {
+          return L.readPush().then(function (q) {
+            q.data.subs = q.data.subs.filter(function (s) { return gone.indexOf(s.endpoint) < 0; });
+            return L.writePush(q.data, q.sha, "Admin: remove expired notification");
+          });
+        }).catch(function () {});
+      }
+    }
+    return res.status(200).json({ ok: true });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ ok: false });

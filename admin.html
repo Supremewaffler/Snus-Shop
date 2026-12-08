@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0d">
+<title>Panel · Snus Shop 24</title>
+<link rel="manifest" href="/admin.webmanifest">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/admin-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SS24 Panel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root {
+  --bg: #0a0a0d; --card: #141418; --card-2: #1d1d23; --ink: #f2f0ea; --muted: #9d9a92; --line: #2c2c34;
+  --accent: #e9e6df; --accent-ink: #0a0a0d; --ok: #4ee08a; --warn: #ff6b4a; --gold: #d8b45a; --radius: 16px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+.top { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; }
+.top img { height: 30px; }
+.top .who { margin-left: auto; color: var(--muted); font-size: .85rem; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 6px; font-size: .85rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 12px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+label { display: block; font-size: .85rem; font-weight: 700; margin: 12px 0 6px; }
+input, select, textarea {
+  width: 100%; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 220px; resize: vertical; line-height: 1.4; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 16px;
+  border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 800;
+}
+.btn.ghost { background: var(--card-2); color: var(--ink); border: 1px solid var(--line); }
+.btn.ok { background: var(--ok); color: #06240f; }
+.btn.no { background: var(--card-2); color: #ff8a70; border: 1px solid #5a2a20; }
+.btn.full { width: 100%; margin-top: 14px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > .grow { flex: 1; min-width: 0; }
+.err { color: #ff8a70; font-size: .9rem; margin-top: 10px; }
+
+/* tabs */
+.tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 0; background: var(--bg); }
+.tab { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 4px; font-weight: 800; font-size: .9rem; color: var(--muted); position: relative; }
+.tab.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--warn); color: #fff; font-size: .75rem; line-height: 20px; }
+
+/* orders */
+.order-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.order-time { font-weight: 800; }
+.items { list-style: none; padding: 0; margin: 10px 0; }
+.items li { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.items li:last-child { border-bottom: 0; }
+.items .q { font-weight: 900; min-width: 34px; }
+.items .s { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.items .s.low { color: #ff8a70; font-weight: 700; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prompt { margin-top: 10px; padding: 12px; border-radius: 12px; background: #2a1712; border: 1px solid #5a2a20; }
+.prompt .actions { margin-top: 8px; }
+.empty { text-align: center; padding: 26px 10px; color: var(--muted); }
+.recent li { display: flex; gap: 8px; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.recent { list-style: none; padding: 0; margin: 0; }
+.notif { border-color: rgba(216,180,90,.45); background: linear-gradient(135deg, rgba(216,180,90,.12), transparent 60%), var(--card); }
+.steps { margin: 8px 0 0; padding-left: 20px; } .steps li { margin: 4px 0; }
+
+/* stock list */
+.prod { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.prod:last-child { border-bottom: 0; }
+.dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1rem; border: 2px solid var(--line); }
+.pname { font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.psub { font-size: .8rem; color: var(--muted); }
+.prod.out .pname { color: var(--muted); text-decoration: line-through; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); }
+.stepper button { width: 38px; height: 40px; border: 0; background: none; font-size: 1.2rem; font-weight: 700; }
+.stepper .n { min-width: 40px; text-align: center; font-weight: 900; font-variant-numeric: tabular-nums; background: none; border: 0; padding: 0; height: 40px; }
+.pill { border: 1px solid var(--line); background: var(--card-2); border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 800; margin-top: 4px; }
+.pill.out { border-color: #5a2a20; color: #ff8a70; background: #2a1712; }
+.tagd { color: var(--gold); font-weight: 900; font-size: .78rem; }
+.deal-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; }
+
+/* preview */
+.warn { color: #f3d98f; font-size: .9rem; margin: 6px 0; }
+.chg { font-size: .9rem; margin: 4px 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: .9rem;
+  transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; z-index: 20;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/assets/wordmark.webp" alt="Snus Shop 24" width="97" height="30">
+    <span id="who" class="who"></span>
+    <button id="logout" class="link" type="button" hidden>Wyloguj</button>
+  </header>
+
+  <!-- sign in -->
+  <section id="login" class="card" hidden>
+    <h1>Panel sprzedawcy</h1>
+    <p class="muted small">Menu, stany magazynowe i zamówienia ze strony. Tylko dla Was dwóch.</p>
+    <form id="loginForm">
+      <label for="lName">Twoje imię lub nick</label>
+      <input id="lName" autocomplete="username" placeholder="np. lubbzo" required maxlength="24">
+      <label for="lPass">Hasło</label>
+      <input id="lPass" type="password" autocomplete="current-password" required>
+      <button class="btn full" type="submit">Zaloguj się</button>
+      <div id="lErr" class="err" hidden></div>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="orders" type="button">Zamówienia<span id="badge" class="badge" hidden></span></button>
+      <button class="tab" data-tab="stock" type="button">Stan</button>
+      <button class="tab" data-tab="menu" type="button">Nowe menu</button>
+    </nav>
+
+    <!-- orders -->
+    <section id="tab-orders">
+      <div id="notifCard" class="card notif" hidden></div>
+      <div id="orders"></div>
+      <div class="card" id="recentCard" hidden>
+        <h2>Ostatnio</h2>
+        <ul id="recent" class="recent"></ul>
+      </div>
+    </section>
+
+    <!-- stock -->
+    <section id="tab-stock" hidden>
+      <div id="lockedCard" class="card prompt" hidden></div>
+      <div class="card">
+        <h2>🏷️ Puszka tygodnia</h2>
+        <div id="dealNow" class="muted small"></div>
+        <div class="deal-row" style="margin-top:10px">
+          <select id="dealSel" aria-label="Smak"></select>
+          <input id="dealPrice" inputmode="decimal" placeholder="Cena zł" aria-label="Cena w zł">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="dealSave" class="btn grow" type="button">Ustaw</button>
+          <button id="dealOff" class="btn ghost" type="button">Wyłącz</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Stan magazynowy</h2>
+        <p class="muted small" style="margin:-4px 0 6px">Liczby widzicie tylko Wy. Klienci widzą tylko „Wyprzedane”.</p>
+        <div id="prods"></div>
+      </div>
+      <button id="undo" class="btn ghost full" type="button">↩️ Cofnij ostatnią zmianę menu</button>
+    </section>
+
+    <!-- new menu -->
+    <section id="tab-menu" hidden>
+      <div class="card">
+        <h2>Nowe menu</h2>
+        <p class="muted small" style="margin-top:-4px">Wklej menu tak jak na Instagram. Liczba na końcu linii = ile sztuk (nie pojawia się na stronie). <b>0</b> albo „wyprzedane” = wyprzedane.</p>
+        <textarea id="menuText" placeholder="📍 CUBA — 66 mg/g&#10;🍒 Cherry 20&#10;🍇 Grape 15&#10;🥤 Cola 30"></textarea>
+        <button id="previewBtn" class="btn full" type="button">Pokaż podgląd</button>
+        <div id="mErr" class="err" hidden></div>
+      </div>
+      <div id="previewCard" class="card" hidden>
+        <h2>Podgląd</h2>
+        <div id="previewChanges"></div>
+        <div id="previewList"></div>
+        <button id="publishBtn" class="btn ok full" type="button">✅ Opublikuj na stronie</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var TOKEN_KEY = "ss24-admin-token", token = null, S = null, prompts = {};
+  try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 3200); }
+  function when(ms) {
+    var d = new Date(ms), today = new Date().toDateString() === d.toDateString();
+    return d.toLocaleString("pl-PL", today ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // ---------- API ----------
+  function api(op, data) {
+    return fetch("/api/admin", {
+      method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (token || "") },
+      body: JSON.stringify(Object.assign({ op: op }, data || {}))
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && op !== "login") { logout(); throw new Error(j.error || "Zaloguj się ponownie."); }
+        if (!r.ok) throw new Error(j.error || "Błąd " + r.status);
+        return j;
+      });
+    });
+  }
+  // run an action from a button: disable it while saving, show errors, redraw with the new state
+  function act(btn, op, data, done) {
+    if (btn) btn.disabled = true;
+    return api(op, data).then(function (j) {
+      if (j.products) { S = j; render(); }
+      if (j.message) toast(j.message);
+      if (done) done(j);
+      return j;
+    }).catch(function (e) { toast("⚠️ " + e.message); }).then(function (j) { if (btn) btn.disabled = false; return j; });
+  }
+
+  // ---------- sign in ----------
+  function saveToken(t) { token = t; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} shareToken(); }
+  function logout() { saveToken(null); S = null; showLogin(); }
+  function showLogin() { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; $("who").textContent = ""; }
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("lErr").hidden = true;
+    api("login", { name: $("lName").value, password: $("lPass").value }).then(function (j) {
+      saveToken(j.token); $("lPass").value = ""; start();
+    }).catch(function (err) { $("lErr").textContent = err.message; $("lErr").hidden = false; });
+  });
+  $("logout").addEventListener("click", logout);
+
+  // ---------- tabs ----------
+  var tab = "orders";
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
+    b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
+  });
+  function setTab(name) {
+    tab = name;
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === name); });
+    ["orders", "stock", "menu"].forEach(function (n) { $("tab-" + n).hidden = n !== name; });
+  }
+
+  // ---------- render ----------
+  function prod(slug) { return S.products.filter(function (p) { return p.slug === slug; })[0]; }
+  function render() {
+    $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+    $("who").textContent = S.me;
+    var n = S.orders.length;
+    $("badge").hidden = !n; $("badge").textContent = n;
+    document.title = (n ? "(" + n + ") " : "") + "Panel · Snus Shop 24";
+    renderOrders(); renderStock(); renderNotif();
+  }
+
+  function renderOrders() {
+    var box = $("orders"); box.innerHTML = "";
+    if (S.ordersLocked) box.appendChild(h("div", "card prompt", "Zapisane zamówienia są zablokowane innym kluczem (zmieniony TELEGRAM_BOT_TOKEN w Vercel?)."));
+    if (!S.orders.length) {
+      var e = h("div", "card empty"); e.appendChild(h("div", null, "Brak nowych zamówień ze strony 👌"));
+      e.appendChild(h("div", "small", "Gdy klient wyśle zamówienie, pojawi się tutaj."));
+      box.appendChild(e);
+    }
+    S.orders.forEach(function (o) {
+      var c = h("div", "card");
+      var head = h("div", "order-head");
+      head.appendChild(h("span", "order-time", "🧺 " + when(o.at)));
+      head.appendChild(h("span", "muted small", o.items.reduce(function (a, i) { return a + i.qty; }, 0) + " szt."));
+      c.appendChild(head);
+      var ul = h("ul", "items");
+      o.items.forEach(function (i) {
+        var li = h("li"), p = prod(i.slug);
+        li.appendChild(h("span", "q", i.qty + "×"));
+        li.appendChild(h("span", null, i.title.replace(/^.*? – /, "") + (i.price ? " · " + i.price : "")));
+        if (p && p.stock != null) li.appendChild(h("span", "s" + (p.stock < i.qty ? " low" : ""), "stan " + p.stock));
+        else if (!p) li.appendChild(h("span", "s", "nie ma w menu"));
+        ul.appendChild(li);
+      });
+      c.appendChild(ul);
+      if (o.ref) c.appendChild(h("div", "muted small", "📦 Paczka klienta: " + o.ref.replace(/(.{4})/g, "$1 ").trim()));
+      c.appendChild(h("p", "muted small", "Klient skopiował zamówienie na Instagram. Potwierdź, gdy faktycznie zamówi."));
+      var a = h("div", "actions");
+      var yes = h("button", "btn ok", "✅ Sprzedane"), no = h("button", "btn no", "❌ Odrzuć");
+      yes.type = no.type = "button";
+      yes.addEventListener("click", function () {
+        act(yes, "decide", { id: o.id, accept: true }, function (j) {
+          (j.emptied || []).forEach(function (x) { prompts[x.slug] = x.title; });
+          renderOrders();
+          if (!j.message) toast("✅ Sprzedane — odjęte ze stanu");
+        });
+      });
+      no.addEventListener("click", function () { act(no, "decide", { id: o.id, accept: false }, function (j) { if (!j.message) toast("Odrzucone — stan bez zmian"); }); });
+      a.appendChild(yes); a.appendChild(no); c.appendChild(a);
+      box.appendChild(c);
+    });
+    // "reached 0 — mark as sold out?" after a confirmed sale
+    Object.keys(prompts).forEach(function (slug) {
+      var p = prod(slug);
+      if (!p || p.soldOut) { delete prompts[slug]; return; }
+      var c = h("div", "card prompt");
+      c.appendChild(h("div", null, "📉 " + prompts[slug] + ": 0 szt. na stanie. Oznaczyć jako wyprzedane na stronie?"));
+      var a = h("div", "actions"), y = h("button", "btn", "Tak, wyprzedane"), n = h("button", "btn ghost", "Jeszcze nie");
+      y.type = n.type = "button";
+      y.addEventListener("click", function () { act(y, "avail", { slug: slug, soldOut: true }, function () { delete prompts[slug]; renderOrders(); toast("❌ Wyprzedane — strona za ok. 30 s"); }); });
+      n.addEventListener("click", function () { delete prompts[slug]; renderOrders(); });
+      a.appendChild(y); a.appendChild(n); c.appendChild(a);
+      box.insertBefore(c, box.firstChild);
+    });
+    var r = $("recent"); r.innerHTML = "";
+    $("recentCard").hidden = !S.recent.length;
+    S.recent.forEach(function (o) {
+      var li = h("li");
+      li.appendChild(h("span", null, (o.status === "sold" ? "✅ " : "❌ ") + o.items.map(function (i) { return i.qty + "× " + i.title.replace(/^.*? – /, ""); }).join(", ")));
+      li.appendChild(h("span", "muted", when(o.doneAt || o.at) + " · " + (o.by || "")));
+      r.appendChild(li);
+    });
+  }
+
+  function renderStock() {
+    $("lockedCard").hidden = !S.stockLocked;
+    $("lockedCard").textContent = "Zapisane stany są zablokowane innym kluczem. Wklej menu z liczbami w zakładce „Nowe menu”, żeby zacząć od nowa.";
+    // can of the week
+    var d = S.deal, dp = d && prod(d.slug);
+    $("dealNow").textContent = dp ? "Teraz: " + dp.name + " — " + d.price + (dp.soldOut ? " (wyprzedane, nie widać na stronie)" : "") : "Teraz: brak";
+    var sel = $("dealSel"), keep = sel.value; sel.innerHTML = "";
+    S.products.forEach(function (p) { var o = h("option", null, (p.emoji ? p.emoji + " " : "") + p.name + (p.soldOut ? " (wyprzedane)" : "")); o.value = p.slug; sel.appendChild(o); });
+    sel.value = keep && prod(keep) ? keep : (dp ? dp.slug : (S.products[0] || {}).slug);
+    if (!$("dealPrice").value && d) $("dealPrice").value = d.price.replace(/\s*zł$/, "");
+    $("dealOff").disabled = !d;
+    // flavours
+    var box = $("prods"); box.innerHTML = "";
+    S.products.forEach(function (p) {
+      var row = h("div", "prod" + (p.soldOut ? " out" : ""));
+      var dot = h("div", "dot", p.emoji || "•"); dot.style.borderColor = p.color || "";
+      var mid = h("div");
+      mid.appendChild(h("div", "pname", p.name));
+      var sub = h("div", "psub", [p.line, p.strength].filter(Boolean).join(" · "));
+      if (p.deal) { sub.appendChild(document.createTextNode(" · ")); sub.appendChild(h("span", "tagd", "🏷️ " + S.deal.price)); }
+      mid.appendChild(sub);
+      var pill = h("button", "pill" + (p.soldOut ? " out" : ""), p.soldOut ? "❌ Wyprzedane — przywróć" : "Oznacz jako wyprzedane");
+      pill.type = "button";
+      pill.addEventListener("click", function () { act(pill, "avail", { slug: p.slug, soldOut: !p.soldOut }, function () { toast(p.soldOut ? "✅ Znów dostępne" : "❌ Wyprzedane"); }); });
+      mid.appendChild(pill);
+      var st = h("div", "stepper");
+      var minus = h("button", null, "−"), num = h("button", "n", p.stock == null ? "—" : String(p.stock)), plus = h("button", null, "+");
+      minus.type = num.type = plus.type = "button";
+      minus.setAttribute("aria-label", "Mniej"); plus.setAttribute("aria-label", "Więcej"); num.setAttribute("aria-label", "Ustaw stan");
+      minus.disabled = S.stockLocked || !p.stock; plus.disabled = num.disabled = S.stockLocked;
+      minus.addEventListener("click", function () { act(minus, "stock", { slug: p.slug, delta: -1 }, afterStock(p)); });
+      plus.addEventListener("click", function () { act(plus, "stock", { slug: p.slug, delta: 1 }); });
+      num.addEventListener("click", function () {
+        var v = prompt("Ile sztuk " + p.name + " na stanie?", p.stock == null ? "" : p.stock);
+        if (v == null || v.trim() === "") return;
+        act(num, "stock", { slug: p.slug, count: +v.trim() }, afterStock(p));
+      });
+      st.appendChild(minus); st.appendChild(num); st.appendChild(plus);
+      row.appendChild(dot); row.appendChild(mid); row.appendChild(st);
+      box.appendChild(row);
+    });
+  }
+  // after lowering a count to 0: ask about "sold out" on the orders tab
+  function afterStock(p) {
+    return function () {
+      var now = prod(p.slug);
+      if (now && now.stock === 0 && !now.soldOut && confirm(now.name + ": 0 szt. Oznaczyć jako wyprzedane na stronie?")) act(null, "avail", { slug: p.slug, soldOut: true });
+    };
+  }
+  $("dealSave").addEventListener("click", function () {
+    var price = $("dealPrice").value.trim();
+    if (!price) { toast("Wpisz cenę, np. 15"); $("dealPrice").focus(); return; }
+    act(this, "deal", { slug: $("dealSel").value, price: price }, function () { toast("🏷️ Puszka tygodnia ustawiona — strona za ok. 30 s"); });
+  });
+  $("dealOff").addEventListener("click", function () { act(this, "deal", { off: true }, function () { $("dealPrice").value = ""; toast("Puszka tygodnia wyłączona"); }); });
+  $("undo").addEventListener("click", function () { if (confirm("Przywrócić poprzednią wersję menu?")) act(this, "undo"); });
+
+  // ---------- new menu ----------
+  $("previewBtn").addEventListener("click", function () {
+    $("mErr").hidden = true;
+    var btn = this; btn.disabled = true;
+    api("preview", { text: $("menuText").value }).then(function (j) {
+      var ch = $("previewChanges"); ch.innerHTML = "";
+      if (j.added.length) ch.appendChild(h("div", "chg", "➕ Nowe: " + j.added.join(", ")));
+      if (j.removed.length) ch.appendChild(h("div", "chg", "➖ Znikną: " + j.removed.join(", ")));
+      if (j.restocked.length) ch.appendChild(h("div", "chg", "✅ Znów dostępne: " + j.restocked.join(", ")));
+      if (j.soldOut.length) ch.appendChild(h("div", "chg", "❌ Wyprzedane: " + j.soldOut.join(", ")));
+      if (!ch.children.length) ch.appendChild(h("div", "chg muted", "Bez zmian w smakach."));
+      j.warnings.forEach(function (w) { ch.appendChild(h("div", "warn", "⚠️ " + w)); });
+      var list = $("previewList"); list.innerHTML = "";
+      j.products.forEach(function (p) {
+        var row = h("div", "prod" + (p.soldOut ? " out" : ""));
+        var dot = h("div", "dot", p.emoji || "•"); dot.style.borderColor = p.color || "";
+        var mid = h("div"); mid.appendChild(h("div", "pname", p.name)); mid.appendChild(h("div", "psub", [p.line, p.strength, p.deal ? "🏷️ puszka tygodnia" : ""].filter(Boolean).join(" · ")));
+        row.appendChild(dot); row.appendChild(mid); row.appendChild(h("div", "muted small", p.stock == null ? "—" : p.stock + " szt."));
+        list.appendChild(row);
+      });
+      $("previewCard").hidden = false;
+      $("previewCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }).catch(function (e) { $("mErr").textContent = e.message; $("mErr").hidden = false; $("previewCard").hidden = true; })
+      .then(function () { btn.disabled = false; });
+  });
+  $("menuText").addEventListener("input", function () { $("previewCard").hidden = true; });
+  $("publishBtn").addEventListener("click", function () {
+    act(this, "publish", { text: $("menuText").value }, function () { $("previewCard").hidden = true; $("menuText").value = ""; setTab("stock"); });
+  });
+
+  // ---------- phone notifications ----------
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  var canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  var swReg = null;
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/admin-sw.js", { scope: "/admin" }).then(function (r) { swReg = r; shareToken(); renderNotif(); }).catch(function () {});
+  }
+  // the service worker needs the sign-in token to show order details in notifications
+  function shareToken() {
+    if (!("caches" in window)) return;
+    caches.open("ss24-admin").then(function (c) { return token ? c.put("/__token", new Response(token)) : c.delete("/__token"); }).catch(function () {});
+  }
+  function urlB64(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var raw = atob(s), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
+  function renderNotif() {
+    var box = $("notifCard");
+    if (!S) return;
+    box.innerHTML = "";
+    if (isIOS && !standalone) {
+      box.hidden = false;
+      box.appendChild(h("h2", null, "🔔 Powiadomienia o zamówieniach"));
+      box.appendChild(h("div", "small", "Na iPhonie działają, gdy panel jest dodany do ekranu początkowego:"));
+      var ol = h("ol", "steps small");
+      ["W Safari stuknij przycisk Udostępnij (kwadrat ze strzałką).", "Wybierz „Do ekranu początkowego” → Dodaj.", "Otwórz panel z nowej ikony „SS24 Panel” i włącz powiadomienia tutaj."].forEach(function (t) { ol.appendChild(h("li", null, t)); });
+      box.appendChild(ol);
+      return;
+    }
+    if (!canPush) { box.hidden = true; return; }
+    if (Notification.permission === "denied") {
+      box.hidden = false;
+      box.appendChild(h("div", "small", "🔕 Powiadomienia są zablokowane. Włącz je w Ustawieniach telefonu → Powiadomienia → SS24 Panel."));
+      return;
+    }
+    if (!swReg) { box.hidden = true; return; }
+    swReg.pushManager.getSubscription().then(function (sub) {
+      box.innerHTML = "";
+      box.hidden = false;
+      if (sub && Notification.permission === "granted") {
+        box.appendChild(h("div", "small", "🔔 Powiadomienia o zamówieniach są włączone na tym telefonie."));
+        var test = h("button", "link", "Wyślij próbne powiadomienie"); test.type = "button";
+        test.addEventListener("click", function () { act(test, "testPush", { endpoint: sub.endpoint }, function () { toast("Wysłane — powinno pojawić się za chwilę"); }); });
+        box.appendChild(test);
+        // make sure the server knows this phone (e.g. after a sign-in)
+        api("subscribe", { endpoint: sub.endpoint }).catch(function () {});
+        return;
+      }
+      box.appendChild(h("h2", null, "🔔 Powiadomienia o zamówieniach"));
+      box.appendChild(h("div", "small muted", "Dostaniesz powiadomienie na ten telefon za każdym razem, gdy klient wyśle zamówienie ze strony."));
+      var on = h("button", "btn full", "Włącz powiadomienia"); on.type = "button";
+      on.addEventListener("click", function () {
+        on.disabled = true;
+        Notification.requestPermission().then(function (perm) {
+          if (perm !== "granted") throw new Error("Nie zezwolono na powiadomienia.");
+          return swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(S.vapidKey) });
+        }).then(function (s) { return api("subscribe", { endpoint: s.endpoint }); })
+          .then(function () { toast("🔔 Powiadomienia włączone"); renderNotif(); })
+          .catch(function (e) { toast("⚠️ " + e.message); on.disabled = false; renderNotif(); });
+      });
+      box.appendChild(on);
+    });
+  }
+
+  // ---------- start ----------
+  function refresh() { if (token && !document.hidden) api("state").then(function (j) { S = j; render(); }).catch(function () {}); }
+  function start() {
+    if (!token) { showLogin(); return; }
+    api("state").then(function (j) { S = j; render(); }).catch(function (e) { if (token) { $("app").hidden = true; toast("⚠️ " + e.message); } });
+  }
+  document.addEventListener("visibilitychange", refresh);
+  setInterval(refresh, 30000);
+  if (location.hash === "#orders") setTab("orders");
+  start();
+})();
+</script>
+</body>
+</html>
