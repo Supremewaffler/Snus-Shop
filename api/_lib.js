@@ -14,7 +14,14 @@ var M = require("./_menu.js");
 
 var GH_TOKEN = process.env.GITHUB_TOKEN || "";
 var REPO = process.env.GITHUB_REPO || "supremewaffler/Snus-Shop";
-var PASSWORD = process.env.ADMIN_PASSWORD || "";
+// tolerate stray spaces or a different letter case in the variable name, and spaces around the value
+function envLoose(name) {
+  if (process.env[name]) return String(process.env[name]).trim();
+  var want = name.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+  var k = Object.keys(process.env).filter(function (n) { return n.replace(/[^A-Z0-9]/gi, "").toUpperCase() === want; })[0];
+  return k ? String(process.env[k]).trim() : "";
+}
+var PASSWORD = envLoose("ADMIN_PASSWORD");
 var KEY = (process.env.STOCK_KEY || "").trim() || (process.env.TELEGRAM_BOT_TOKEN || "").trim();
 var MENU_FILE = "menu.js";
 // The repository is public, so private data is stored encrypted and only these functions can read it.
@@ -152,7 +159,14 @@ function pushAll(subs) {
   })).then(function (gone) { return gone.filter(Boolean); });
 }
 
+// for the setup error message: names only (never values) of settings that look related
+function envHint() {
+  var names = Object.keys(process.env).filter(function (n) { return /ADMIN|PASS|TELEGRAM|STOCK|GITHUB_T/i.test(n); });
+  return "Widzę ustawienia: " + (names.join(", ") || "żadnych pasujących") + " · środowisko: " + (process.env.VERCEL_ENV || "?") + " · wersja: " + String(process.env.VERCEL_GIT_COMMIT_SHA || "?").slice(0, 7);
+}
+
 module.exports = {
+  envHint: envHint,
   M: M, GH_TOKEN: GH_TOKEN, KEY: KEY, PASSWORD: PASSWORD, gh: gh, retry: retry,
   MENU_FILE: MENU_FILE, readMenu: readMenu, writeMenu: writeMenu,
   readStock: readStock, writeStock: writeStock, readOrders: readOrders, writeOrders: writeOrders,

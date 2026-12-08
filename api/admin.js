@@ -197,7 +197,7 @@ var ops = {
 module.exports = async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!L.PASSWORD) return res.status(503).json({ error: "Ustaw ADMIN_PASSWORD w Vercel i zrób Redeploy." });
+  if (!L.PASSWORD) return res.status(503).json({ error: "Ustaw ADMIN_PASSWORD w Vercel i zrób Redeploy. (" + L.envHint() + ")" });
   if (!L.KEY || !L.GH_TOKEN) return res.status(503).json({ error: "Brakuje GITHUB_TOKEN albo TELEGRAM_BOT_TOKEN/STOCK_KEY w Vercel." });
   var b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b || "{}"); } catch (e) { b = {}; } }
