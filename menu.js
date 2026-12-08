@@ -12,51 +12,57 @@ window.MENU = {
   "products": [
     {
       "line": "cuba",
-      "name": "Watermelon",
-      "emoji": "🍉",
-      "color": "#ff5d73"
-    },
-    {
-      "line": "cuba",
-      "name": "Raspberry",
-      "emoji": "🩷",
-      "color": "#e0307a"
-    },
-    {
-      "line": "cuba",
-      "name": "Cherry",
+      "name": "Dark Cherry – 50 Mg",
       "emoji": "🍒",
       "color": "#c2183c"
     },
     {
       "line": "cuba",
-      "name": "Double Fresh",
-      "emoji": "❄️",
-      "color": "#7fd3ff"
+      "name": "Ice Cherry - 66 Mg",
+      "emoji": "🧊🍒",
+      "color": "#59606b"
     },
     {
       "line": "cuba",
-      "name": "Ice Spearmint",
-      "emoji": "🌿",
-      "color": "#2ec4b6"
+      "name": "Watermelon – 66 Mg",
+      "emoji": "🍉",
+      "color": "#ff5d73"
     },
     {
       "line": "cuba",
-      "name": "Grape",
-      "emoji": "🍇",
-      "color": "#8e44ad"
+      "name": "Banana Hit – 66 Mg",
+      "emoji": "🍌",
+      "color": "#e8c547"
     },
     {
       "line": "cuba",
-      "name": "Apple Juice",
+      "name": "Black Cherry – 66 Mg",
+      "emoji": "🍒",
+      "color": "#c2183c"
+    },
+    {
+      "line": "cuba",
+      "name": "Raspberry – 66 Mg",
+      "emoji": "❤️",
+      "color": "#d63031"
+    },
+    {
+      "line": "cuba",
+      "name": "Apple Juice – 66 Mg",
       "emoji": "🍏",
       "color": "#6fb83a"
     },
     {
       "line": "cuba",
-      "name": "Blackcurrant",
+      "name": "Forest Berries – 66 Mg",
       "emoji": "🫐",
-      "color": "#5a2160"
+      "color": "#3f51b5"
+    },
+    {
+      "line": "cuba",
+      "name": "Grape – 66 Mg",
+      "emoji": "🍇",
+      "color": "#8e44ad"
     }
   ]
 };
