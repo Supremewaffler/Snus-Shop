@@ -21,8 +21,7 @@ window.MENU = {
       "line": "cuba",
       "name": "Raspberry",
       "emoji": "🩷",
-      "color": "#e0307a",
-      "soldOut": true
+      "color": "#e0307a"
     },
     {
       "line": "cuba",
