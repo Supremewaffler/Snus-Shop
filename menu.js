@@ -7,6 +7,12 @@ window.MENU = {
       "short": "CUBA",
       "strength": "66 mg/g",
       "rim": "#d9d9de"
+    },
+    "baron": {
+      "name": "Baron",
+      "short": "BARON",
+      "strength": "77 mg/g",
+      "rim": "#ff5fa2"
     }
   },
   "products": [
@@ -18,27 +24,21 @@ window.MENU = {
     },
     {
       "line": "cuba",
-      "name": "Cola",
-      "emoji": "🥤",
-      "color": "#b5651d"
-    },
-    {
-      "line": "cuba",
-      "name": "Raspberry",
-      "emoji": "🍓",
-      "color": "#d63031"
-    },
-    {
-      "line": "cuba",
-      "name": "Black Currant",
-      "emoji": "🍇",
-      "color": "#8e44ad"
-    },
-    {
-      "line": "cuba",
       "name": "Banana Hit",
       "emoji": "🍌",
       "color": "#e8c547"
+    },
+    {
+      "line": "cuba",
+      "name": "Cherry",
+      "emoji": "🍒",
+      "color": "#c2183c"
+    },
+    {
+      "line": "cuba",
+      "name": "Cola",
+      "emoji": "🥤",
+      "color": "#b5651d"
     },
     {
       "line": "cuba",
@@ -48,15 +48,33 @@ window.MENU = {
     },
     {
       "line": "cuba",
-      "name": "Forrest Berries",
-      "emoji": "🍃",
-      "color": "#2ec4b6"
+      "name": "Forest Berries",
+      "emoji": "🫐",
+      "color": "#3f51b5"
     },
     {
       "line": "cuba",
       "name": "Grape",
       "emoji": "🍇",
       "color": "#8e44ad"
+    },
+    {
+      "line": "cuba",
+      "name": "Ice Spearmint",
+      "emoji": "❄️",
+      "color": "#7fd3ff"
+    },
+    {
+      "line": "baron",
+      "name": "Baron Eucalyptus",
+      "emoji": "🌿",
+      "color": "#2ec4b6"
+    },
+    {
+      "line": "baron",
+      "name": "Baron Menthol",
+      "emoji": "❄️",
+      "color": "#7fd3ff"
     }
   ],
   "deal": {
