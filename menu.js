@@ -50,7 +50,8 @@ window.MENU = {
       "line": "cuba",
       "name": "Forest Berries",
       "emoji": "🫐",
-      "color": "#3f51b5"
+      "color": "#3f51b5",
+      "soldOut": true
     },
     {
       "line": "cuba",
