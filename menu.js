@@ -81,6 +81,6 @@ window.MENU = {
   "deal": {
     "line": "cuba",
     "name": "Banana Hit",
-    "price": "15 zł"
+    "price": "25 zł"
   }
 };
