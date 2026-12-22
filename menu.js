@@ -77,7 +77,8 @@ window.MENU = {
       "line": "baron",
       "name": "Baron Menthol",
       "emoji": "❄️",
-      "color": "#7fd3ff"
+      "color": "#7fd3ff",
+      "soldOut": true
     }
   ],
   "deal": {
