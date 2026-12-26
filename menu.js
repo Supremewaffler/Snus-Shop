@@ -67,7 +67,8 @@ window.MENU = {
       "line": "cuba",
       "name": "Ice Spearmint",
       "emoji": "❄️",
-      "color": "#7fd3ff"
+      "color": "#7fd3ff",
+      "soldOut": true
     },
     {
       "line": "baron",
