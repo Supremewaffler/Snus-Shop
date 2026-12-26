@@ -39,7 +39,8 @@ window.MENU = {
       "line": "cuba",
       "name": "Cola",
       "emoji": "🥤",
-      "color": "#b5651d"
+      "color": "#b5651d",
+      "soldOut": true
     },
     {
       "line": "cuba",
